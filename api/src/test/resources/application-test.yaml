@@ -1,0 +1,17 @@
+# Configuração usada só nos testes automáticos.
+spring:
+  datasource:
+    # Banco em memória: nasce vazio a cada execução e some no final.
+    url: jdbc:h2:mem:navalha-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    username: sa
+    password: ""
+
+navalha:
+  admin:
+    # Credenciais de teste: só existem neste banco de mentira.
+    email: dono@navalha.test
+    password: senha-de-teste-123
+    name: Dono de Teste
+  rate-limit:
+    login-per-minute: 5
+    booking-per-minute: 5

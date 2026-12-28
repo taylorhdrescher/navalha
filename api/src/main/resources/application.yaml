@@ -1,0 +1,83 @@
+# Configuração da API da Navalha.
+# Valores no formato ${NOME:padrao} vêm de variáveis de ambiente (ou do
+# arquivo .env, que NUNCA vai para o GitHub). Se a variável não existir,
+# vale o padrão depois dos dois pontos.
+
+spring:
+  application:
+    name: navalha-api
+  config:
+    # Lê o arquivo .env da pasta api/, se ele existir.
+    import: optional:file:.env[.properties]
+  datasource:
+    # Em desenvolvimento usamos o H2 (um banco que roda dentro do próprio
+    # Java e salva num arquivo). Em produção, DATABASE_URL aponta para o
+    # PostgreSQL. O MODE=PostgreSQL faz o H2 se comportar como ele.
+    url: ${DATABASE_URL:jdbc:h2:file:./data/navalha;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;LOCK_TIMEOUT=10000}
+    username: ${DATABASE_USERNAME:sa}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    # Quem cria as tabelas é o Flyway (migrations versionadas). O Hibernate
+    # só confere se as classes Java batem com o banco.
+    hibernate:
+      ddl-auto: validate
+    # Desligado: evita consultas escondidas ao banco durante a resposta.
+    open-in-view: false
+  threads:
+    virtual:
+      # Threads virtuais do Java 21+: aguentam muitas requisições ao mesmo
+      # tempo gastando pouca memória.
+      enabled: true
+
+server:
+  # Confia nos cabeçalhos X-Forwarded-* vindos de proxies internos (o
+  # front-end Next.js repassa as chamadas). Assim enxergamos o IP real do
+  # cliente para o limite de tentativas.
+  forward-headers-strategy: native
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: lax
+        # Em produção (HTTPS) defina COOKIE_SECURE=true.
+        secure: ${COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    csrf:
+      enabled: true
+
+navalha:
+  shop:
+    zone: America/Sao_Paulo
+    opens-at: "09:00"
+    closes-at: "19:00"
+    open-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY]
+    # De quantos em quantos minutos começa um horário (09:00, 09:15...).
+    slot-minutes: 15
+    # Até quantos dias no futuro dá para agendar.
+    booking-window-days: 30
+    # Antecedência mínima para agendar (minutos).
+    min-notice-minutes: 30
+    # O cliente pode cancelar sozinho até X minutos antes.
+    customer-cancel-notice-minutes: 120
+  admin:
+    # O primeiro acesso de administrador é criado a partir destas
+    # variáveis. A senha nunca fica escrita no código.
+    email: ${NAVALHA_ADMIN_EMAIL:}
+    password: ${NAVALHA_ADMIN_PASSWORD:}
+    name: ${NAVALHA_ADMIN_NAME:Dono da Navalha}
+  rate-limit:
+    login-per-minute: 5
+    booking-per-minute: 5
