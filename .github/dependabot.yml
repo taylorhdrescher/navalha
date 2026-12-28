@@ -23,6 +23,11 @@ updates:
       web:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # Os tipos do Node seguem a versão em que o site roda (Node 24).
+      # Quando o projeto trocar de Node, atualizamos os tipos à mão.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
