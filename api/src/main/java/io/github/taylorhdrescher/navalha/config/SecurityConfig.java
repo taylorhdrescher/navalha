@@ -32,6 +32,9 @@ public class SecurityConfig {
 						.requestMatchers("/api/**").permitAll()
 						.requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
 						.permitAll()
+						// Página interna de erro do Spring. Se ficar fechada, um 403
+						// (proibido) vira 401 no caminho e confunde o cliente.
+						.requestMatchers("/error").permitAll()
 						// Qualquer outra coisa: proibido.
 						.anyRequest().denyAll())
 

@@ -1,0 +1,31 @@
+# Dependabot: abre pull requests sozinho quando sai atualização
+# (principalmente de segurança) das bibliotecas que o projeto usa.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /api
+    schedule:
+      interval: weekly
+    # Atualizações pequenas (minor e patch) vêm juntas num PR só.
+    # Versões grandes (major) costumam quebrar coisas, então cada
+    # uma vem num PR separado, para testar com calma.
+    groups:
+      api:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      web:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

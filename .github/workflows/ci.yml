@@ -1,0 +1,64 @@
+# Integração Contínua (CI): a cada push ou pull request, o GitHub
+# baixa o código numa máquina limpa e confere se as duas metades
+# do projeto (API Java e site Next.js) continuam funcionando.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Princípio do menor privilégio: o workflow só pode LER o repositório.
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (Java) · testes e build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      # "verify" compila, roda os 31 testes e gera o .jar final.
+      # Os testes usam um banco H2 em memória e uma senha de teste,
+      # então nenhum segredo de verdade é necessário aqui.
+      - name: Testes e build
+        run: ./mvnw -B verify
+
+  web:
+    name: Site (Next.js) · lint, tipos e build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Checagem de tipos
+        run: npm run typecheck
+
+      # O build não precisa da API no ar: as partes que dependem dela
+      # são carregadas só quando alguém abre a página.
+      - name: Build de produção
+        run: npm run build
